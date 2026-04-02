@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexHire — Job Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: rgba(255,255,255,0.07);
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --accent3: #5cf0c8;
+    --text: #f0eeff;
+    --muted: #6b6b8a;
+    --card: #13131c;
+    --glow: rgba(124,92,252,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(124,92,252,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 80%, rgba(252,92,125,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 50% 50%, rgba(92,240,200,0.05) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+
+  .nav-right {
+    display: flex; align-items: center; gap: 1rem;
+  }
+
+  .saved-btn {
+    background: linear-gradient(135deg, var(--accent), #5c3fe0);
+    border: none; color: #fff;
+    padding: 0.55rem 1.25rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem; font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .saved-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(124,92,252,0.4); }
+  .saved-count {
+    background: var(--accent2);
+    color: #fff; font-size: 0.7rem; font-weight: 700;
+    min-width: 18px; height: 18px;
+    border-radius: 100px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 5px;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    padding: 4rem 2rem 2.5rem;
+    text-align: center;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(124,92,252,0.15);
+    border: 1px solid rgba(124,92,252,0.3);
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.8rem; color: #b09fff;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1.5px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 .grad {
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-size: 200%; animation: shimmer 4s linear infinite;
+  }
+
+  .hero p {
+    color: var(--muted); margin-top: 0.75rem; font-size: 1.05rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .stats {
+    display: flex; justify-content: center; gap: 2.5rem;
+    margin-top: 2rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .stat { text-align: center; }
+  .stat-val {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── FILTERS ── */
+  .filters-wrap {
+    position: relative; z-index: 1;
+    max-width: 900px; margin: 0 auto 2rem;
+    padding: 0 1.5rem;
+    animation: fadeUp 0.6s 0.35s ease both;
+  }
+
+  .search-row {
+    display: flex; gap: 0.75rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.6rem;
+    box-shadow: 0 0 40px var(--glow);
+    transition: box-shadow 0.3s;
+  }
+  .search-row:focus-within {
+    box-shadow: 0 0 60px rgba(124,92,252,0.28), 0 0 0 1px rgba(124,92,252,0.4);
+    border-color: rgba(124,92,252,0.4);
+  }
+
+  .search-icon-wrap {
+    display: flex; align-items: center; padding-left: 0.5rem; color: var(--muted);
+  }
+
+  #searchInput {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    padding: 0.5rem 0.25rem;
+  }
+  #searchInput::placeholder { color: var(--muted); }
+
+  .filter-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.75rem; margin-top: 0.75rem;
+  }
+
+  select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 0.65rem 1rem;
+    border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    outline: none; cursor: pointer; transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 2rem;
+  }
+  select:focus { border-color: rgba(124,92,252,0.5); }
+  select option { background: #1a1a28; }
+
+  .clear-btn {
+    background: rgba(252,92,125,0.15); border: 1px solid rgba(252,92,125,0.3);
+    color: var(--accent2); padding: 0.65rem 1.2rem;
+    border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .clear-btn:hover { background: rgba(252,92,125,0.25); }
+
+  /* ── MAIN LAYOUT ── */
+  .main-layout {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+    display: grid; grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+  }
+  .result-count {
+    font-size: 0.8rem; color: var(--muted);
+    background: var(--surface2); padding: 0.3rem 0.7rem; border-radius: 100px;
+    border: 1px solid var(--border);
+  }
+
+  /* ── JOB GRID ── */
+  .jobs-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* ── JOB CARD ── */
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.4s ease both;
+  }
+
+  .job-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(124,92,252,0.06) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .job-card:hover { transform: translateY(-4px); border-color: rgba(124,92,252,0.35); box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,92,252,0.15); }
+  .job-card:hover::before { opacity: 1; }
+
+  .job-card.saved { border-color: rgba(92,240,200,0.3); }
+  .job-card.saved::after {
+    content: '✓ Saved';
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(92,240,200,0.15); border: 1px solid rgba(92,240,200,0.3);
+    color: var(--accent3); font-size: 0.65rem; font-weight: 600;
+    padding: 0.2rem 0.5rem; border-radius: 100px;
+  }
+
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .company-logo {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800;
+    color: #fff; flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .bookmark-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 1.15rem;
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .bookmark-btn:hover { background: rgba(124,92,252,0.15); color: var(--accent); }
+  .bookmark-btn.active { color: var(--accent3); }
+
+  .job-title {
+    font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    line-height: 1.3; margin-bottom: 0.25rem;
+  }
+  .company-name { font-size: 0.8rem; color: var(--muted); }
+
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem;
+  }
+
+  .tag {
+    font-size: 0.7rem; padding: 0.25rem 0.6rem; border-radius: 100px;
+    font-weight: 500;
+  }
+  .tag-role { background: rgba(124,92,252,0.15); color: #b09fff; border: 1px solid rgba(124,92,252,0.2); }
+  .tag-loc  { background: rgba(92,240,200,0.1);  color: #7df5d8; border: 1px solid rgba(92,240,200,0.2); }
+  .tag-type { background: rgba(252,92,125,0.1);  color: #ff9ab5; border: 1px solid rgba(252,92,125,0.2); }
+
+  .card-footer {
+    margin-top: 1rem; padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .salary {
+    font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    color: var(--accent3);
+  }
+  .salary span { font-size: 0.7rem; color: var(--muted); font-weight: 400; font-family: 'DM Sans', sans-serif; }
+
+  .apply-btn {
+    background: linear-gradient(135deg, var(--accent), #5c3fe0);
+    border: none; color: #fff;
+    padding: 0.4rem 1rem; border-radius: 8px;
+    font-size: 0.75rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .apply-btn:hover { transform: scale(1.04); box-shadow: 0 4px 15px rgba(124,92,252,0.4); }
+
+  /* ── SAVED SIDEBAR ── */
+  .saved-sidebar {
+    position: sticky; top: 84px;
+    height: fit-content;
+  }
+
+  .sidebar-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .sidebar-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+
+  .clear-saved-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: 0.75rem; cursor: pointer; transition: color 0.2s;
+  }
+  .clear-saved-btn:hover { color: var(--accent2); }
+
+  .saved-list { padding: 0.75rem; max-height: 480px; overflow-y: auto; }
+  .saved-list::-webkit-scrollbar { width: 4px; }
+  .saved-list::-webkit-scrollbar-track { background: transparent; }
+  .saved-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  .saved-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.7rem 0.6rem; border-radius: 10px;
+    transition: background 0.2s; cursor: pointer;
+    position: relative;
+  }
+  .saved-item:hover { background: rgba(255,255,255,0.04); }
+
+  .saved-logo {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 800;
+    color: #fff; flex-shrink: 0;
+  }
+
+  .saved-info { flex: 1; min-width: 0; }
+  .saved-job-title { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saved-company { font-size: 0.7rem; color: var(--muted); }
+
+  .unsave-btn {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 0.85rem; padding: 4px;
+    border-radius: 6px; transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .unsave-btn:hover { color: var(--accent2); background: rgba(252,92,125,0.1); }
+
+  .empty-saved {
+    padding: 2.5rem 1rem; text-align: center; color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; opacity: 0.5; }
+
+  /* ── NO RESULTS ── */
+  .no-results {
+    grid-column: span 2; text-align: center;
+    padding: 3rem 1rem; color: var(--muted);
+  }
+  .no-results .big-icon { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.4; }
+  .no-results h3 { font-family: 'Syne', sans-serif; color: var(--text); margin-bottom: 0.5rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 0.75rem 1.5rem; border-radius: 100px;
+    font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 1000; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.96) translateY(12px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: 0%; }
+    100% { background-position: 200%; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .saved-sidebar { position: static; }
+    .jobs-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .filter-row { grid-template-columns: 1fr 1fr; }
+    .stats { gap: 1.5rem; }
+    header { padding: 0 1rem; }
+    .hero { padding: 2.5rem 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Nex<span>Hire</span></div>
+  <div class="nav-right">
+    <button class="saved-btn" onclick="scrollToSaved()">
+      🔖 Saved Jobs <span class="saved-count" id="savedCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">✨ 200+ Opportunities Live</div>
+  <h1>Find Your <span class="grad">Dream Career</span><br>Without the Noise</h1>
+  <p>Curated roles from top companies — filter, save, and apply in seconds.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-val">1.2K+</div><div class="stat-lbl">Active Jobs</div></div>
+    <div class="stat"><div class="stat-val">340+</div><div class="stat-lbl">Companies</div></div>
+    <div class="stat"><div class="stat-val">98%</div><div class="stat-lbl">Match Rate</div></div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters-wrap">
+  <div class="search-row">
+    <div class="search-icon-wrap">🔍</div>
+    <input type="text" id="searchInput" placeholder="Search job title, company, or keyword…" oninput="renderJobs()"/>
+  </div>
+  <div class="filter-row">
+    <select id="companyFilter" onchange="renderJobs()">
+      <option value="">All Companies</option>
+    </select>
+    <select id="roleFilter" onchange="renderJobs()">
+      <option value="">All Roles</option>
+    </select>
+    <button class="clear-btn" onclick="clearFilters()">✕ Clear Filters</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+  <!-- Jobs Column -->
+  <div>
+    <div class="section-header">
+      <div class="section-title">Open Positions</div>
+      <div class="result-count" id="resultCount">Loading…</div>
+    </div>
+    <div class="jobs-grid" id="jobsGrid"></div>
+  </div>
+
+  <!-- Saved Sidebar -->
+  <div class="saved-sidebar" id="savedSection">
+    <div class="sidebar-card">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <div class="dot"></div>Saved Jobs
+        </div>
+        <button class="clear-saved-btn" onclick="clearAllSaved()">Clear all</button>
+      </div>
+      <div class="saved-list" id="savedList">
+        <div class="empty-saved">
+          <span class="empty-icon">🔖</span>
+          Bookmark jobs to see them here
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────
+const jobs = [
+  { id:1,  title:"Senior Frontend Engineer",  company:"Stripe",        logo:"ST", color:"#6772e5", salary:"₹28–42 LPA",  location:"Bangalore",  role:"Engineering",  type:"Full-time" },
+  { id:2,  title:"Product Designer",          company:"Figma",         logo:"FG", color:"#a259ff", salary:"₹18–28 LPA",  location:"Remote",     role:"Design",       type:"Full-time" },
+  { id:3,  title:"Data Scientist",            company:"Google",        logo:"GO", color:"#4285f4", salary:"₹35–55 LPA",  location:"Hyderabad",  role:"Data",         type:"Full-time" },
+  { id:4,  title:"DevOps Engineer",           company:"AWS",           logo:"AW", color:"#ff9900", salary:"₹22–38 LPA",  location:"Chennai",    role:"Engineering",  type:"Full-time" },
+  { id:5,  title:"UI/UX Researcher",          company:"Airbnb",        logo:"AB", color:"#ff5a5f", salary:"₹14–22 LPA",  location:"Mumbai",     role:"Design",       type:"Contract"  },
+  { id:6,  title:"ML Engineer",               company:"OpenAI",        logo:"OA", color:"#10a37f", salary:"₹45–80 LPA",  location:"Remote",     role:"Data",         type:"Full-time" },
+  { id:7,  title:"Backend Engineer",          company:"Razorpay",      logo:"RP", color:"#2b6be8", salary:"₹20–35 LPA",  location:"Bangalore",  role:"Engineering",  type:"Full-time" },
+  { id:8,  title:"Marketing Lead",            company:"Spotify",       logo:"SP", color:"#1db954", salary:"₹12–20 LPA",  location:"Delhi",      role:"Marketing",    type:"Full-time" },
+  { id:9,  title:"Cloud Architect",           company:"Microsoft",     logo:"MS", color:"#00a4ef", salary:"₹40–70 LPA",  location:"Hyderabad",  role:"Engineering",  type:"Full-time" },
+  { id:10, title:"Content Strategist",        company:"HubSpot",       logo:"HS", color:"#ff7a59", salary:"₹8–14 LPA",   location:"Remote",     role:"Marketing",    type:"Part-time" },
+  { id:11, title:"iOS Developer",             company:"Apple",         logo:"AP", color:"#555555", salary:"₹30–50 LPA",  location:"Bangalore",  role:"Engineering",  type:"Full-time" },
+  { id:12, title:"Finance Analyst",           company:"Goldman Sachs", logo:"GS", color:"#5a88e0", salary:"₹25–40 LPA",  location:"Mumbai",     role:"Finance",      type:"Full-time" },
+  { id:13, title:"Growth Hacker",             company:"Swiggy",        logo:"SW", color:"#fc8019", salary:"₹10–18 LPA",  location:"Bangalore",  role:"Marketing",    type:"Full-time" },
+  { id:14, title:"Security Engineer",         company:"Palo Alto",     logo:"PA", color:"#fa5a37", salary:"₹32–52 LPA",  location:"Chennai",    role:"Engineering",  type:"Full-time" },
+  { id:15, title:"Blockchain Developer",      company:"Coinbase",      logo:"CB", color:"#1652f0", salary:"₹38–65 LPA",  location:"Remote",     role:"Engineering",  type:"Contract"  },
+  { id:16, title:"HR Business Partner",       company:"Zomato",        logo:"ZO", color:"#e23744", salary:"₹9–15 LPA",   location:"Delhi",      role:"HR",           type:"Full-time" },
+  { id:17, title:"QA Automation Engineer",    company:"Infosys",       logo:"IN", color:"#007cc3", salary:"₹10–18 LPA",  location:"Pune",       role:"Engineering",  type:"Full-time" },
+  { id:18, title:"Brand Designer",            company:"Notion",        logo:"NO", color:"#6b6b6b", salary:"₹15–25 LPA",  location:"Remote",     role:"Design",       type:"Full-time" },
+];
+
+// Populate dropdowns
+const companies = [...new Set(jobs.map(j => j.company))].sort();
+const roles     = [...new Set(jobs.map(j => j.role))].sort();
+
+const compSel = document.getElementById('companyFilter');
+const roleSel = document.getElementById('roleFilter');
+
+companies.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; compSel.appendChild(o); });
+roles.forEach(r =>    { const o = document.createElement('option'); o.value = r; o.textContent = r; roleSel.appendChild(o); });
+
+// ─── STATE ──────────────────────────────────────────────────
+let savedIds = new Set();
+
+// ─── RENDER JOBS ─────────────────────────────────────────────
+function renderJobs() {
+  const q       = document.getElementById('searchInput').value.toLowerCase().trim();
+  const company = document.getElementById('companyFilter').value;
+  const role    = document.getElementById('roleFilter').value;
+
+  const filtered = jobs.filter(j => {
+    const matchQ = !q || j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.role.toLowerCase().includes(q) || j.location.toLowerCase().includes(q);
+    const matchC = !company || j.company === company;
+    const matchR = !role    || j.role    === role;
+    return matchQ && matchC && matchR;
+  });
+
+  const grid = document.getElementById('jobsGrid');
+  document.getElementById('resultCount').textContent = `${filtered.length} job${filtered.length !== 1 ? 's' : ''} found`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="no-results">
+      <span class="big-icon">🔭</span>
+      <h3>No jobs found</h3>
+      <p>Try adjusting your search or filters</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((j, i) => `
+    <div class="job-card ${savedIds.has(j.id) ? 'saved' : ''}"
+         style="animation-delay:${i * 0.05}s">
+      <div class="card-top">
+        <div class="company-logo" style="background:linear-gradient(135deg,${j.color},${j.color}cc)">${j.logo}</div>
+        <button class="bookmark-btn ${savedIds.has(j.id) ? 'active' : ''}"
+                onclick="toggleSave(event, ${j.id})" title="Save job">
+          ${savedIds.has(j.id) ? '🔖' : '🔖'}
+        </button>
+      </div>
+      <div class="job-title">${j.title}</div>
+      <div class="company-name">${j.company}</div>
+      <div class="card-tags">
+        <span class="tag tag-role">${j.role}</span>
+        <span class="tag tag-loc">📍 ${j.location}</span>
+        <span class="tag tag-type">${j.type}</span>
+      </div>
+      <div class="card-footer">
+        <div class="salary">${j.salary} <span>/ year</span></div>
+        <button class="apply-btn" onclick="applyJob(event, '${j.title}', '${j.company}')">Apply Now →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── SAVED JOBS ──────────────────────────────────────────────
+function toggleSave(e, id) {
+  e.stopPropagation();
+  const job = jobs.find(j => j.id === id);
+  if (savedIds.has(id)) {
+    savedIds.delete(id);
+    showToast(`Removed "${job.title}" from saved`);
+  } else {
+    savedIds.add(id);
+    showToast(`🔖 Saved "${job.title}"`);
+  }
+  updateSavedCount();
+  renderJobs();
+  renderSaved();
+}
+
+function clearAllSaved() {
+  savedIds.clear();
+  updateSavedCount();
+  renderJobs();
+  renderSaved();
+  showToast('Cleared all saved jobs');
+}
+
+function renderSaved() {
+  const list = document.getElementById('savedList');
+  const savedJobs = jobs.filter(j => savedIds.has(j.id));
+
+  if (savedJobs.length === 0) {
+    list.innerHTML = `<div class="empty-saved">
+      <span class="empty-icon">🔖</span>
+      Bookmark jobs to see them here
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = savedJobs.map(j => `
+    <div class="saved-item">
+      <div class="saved-logo" style="background:linear-gradient(135deg,${j.color},${j.color}aa)">${j.logo}</div>
+      <div class="saved-info">
+        <div class="saved-job-title">${j.title}</div>
+        <div class="saved-company">${j.company} · ${j.location}</div>
+      </div>
+      <button class="unsave-btn" onclick="toggleSave(event, ${j.id})" title="Remove">✕</button>
+    </div>
+  `).join('');
+}
+
+function updateSavedCount() {
+  const el = document.getElementById('savedCount');
+  el.textContent = savedIds.size;
+  el.style.transform = 'scale(1.4)';
+  setTimeout(() => el.style.transform = 'scale(1)', 300);
+}
+
+// ─── APPLY ───────────────────────────────────────────────────
+function applyJob(e, title, company) {
+  e.stopPropagation();
+  showToast(`🚀 Applied for ${title} at ${company}!`);
+}
+
+// ─── CLEAR FILTERS ───────────────────────────────────────────
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('companyFilter').value = '';
+  document.getElementById('roleFilter').value = '';
+  renderJobs();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── SCROLL ──────────────────────────────────────────────────
+function scrollToSaved() {
+  document.getElementById('savedSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+renderJobs();
+renderSaved();
+</script>
+</body>
+</html>
